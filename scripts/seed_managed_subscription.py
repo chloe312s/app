@@ -184,8 +184,11 @@ strings_text = strings_text.replace(
     '<string name="title_upstream">Based on v2rayNG</string>',
     '<string name="title_upstream">Open-source foundation &amp; attribution</string>'
 )
+strings_text = strings_text.replace('<string name="title_about">About</string>', '<string name="title_about">About Mashti Network</string>')
+strings_text = strings_text.replace('<string name="title_pref_feedback">Feedback</string>', '<string name="title_pref_feedback">Contact &amp; Support</string>')
+strings_text = strings_text.replace('<string name="title_source_code">Source code</string>', '<string name="title_source_code">Mashti Network source code</string>')
 strings_text = strings_text.replace(
-    '<string name="title_tg_channel">Telegram channel</string>',
+    '<string name="title_tg_channel">Join Mashti Network on Telegram</string>',
     '<string name="title_tg_channel">Join Mashti Network on Telegram</string>'
 )
 strings.write_text(strings_text)
