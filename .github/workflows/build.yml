@@ -21,9 +21,11 @@ jobs:
           path: upstream
           submodules: recursive
           fetch-depth: 0
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
-          packages: 'platforms;android-37 build-tools;37.0.0 platform-tools'
+          log-accepted-android-sdk-licenses: false
+          cmdline-tools-version: '14742923'
+          packages: 'platforms;android-37.0 build-tools;37.0.0 platform-tools'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
