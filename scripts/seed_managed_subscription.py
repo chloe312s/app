@@ -22,6 +22,7 @@ p = root / "AngApplication.kt"
 s = p.read_text()
 s = s.replace("import com.v2ray.ang.handler.MmkvManager",
               "import com.v2ray.ang.handler.MmkvManager\nimport com.v2ray.ang.dto.entities.SubscriptionItem")
+p.write_text(s)
 once(p, "        MmkvManager.initialize(this)",
 """        MmkvManager.initialize(this)
         if (MmkvManager.decodeSubscription(ManagedSubscription.ID) == null) {
