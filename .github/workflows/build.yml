@@ -12,37 +12,47 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Mashti Network configuration
-        uses: actions/checkout@v4
-      - name: Checkout MahsaNG source
+      - uses: actions/checkout@v4
+      - name: Checkout Xray Android client
         uses: actions/checkout@v4
         with:
-          repository: GFW-knocker/MahsaNG
+          repository: alireza-spec/v2rayNG-Core
           ref: master
           path: upstream
-      - name: Prepare branded source
-        shell: bash
-        run: |
-          set -euo pipefail
-          cp -a upstream/V2rayNG/. ./ 
-          sed -i 's/<string name="app_name" translatable="false">MahsaNG<\/string>/<string name="app_name" translatable="false">Mashti Network<\/string>/' app/src/main/res/values/strings.xml
-          sed -i "s/applicationId 'com.MahsaNG.EMS'/applicationId 'com.mashti.network'/" app/build.gradle
-          sed -i 's/v2rayNG_/MashtiNetwork_/' app/build.gradle
-          echo "Prepared Mashti Network branding."
-      - name: Set up Java
-        uses: actions/setup-java@v4
+          submodules: recursive
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-37 build-tools;37.0.0 platform-tools'
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.6'
-      - name: Build release APK
-        run: gradle assembleProdRelease --no-daemon
-      - name: Upload APKs
-        uses: actions/upload-artifact@v4
+          java-version: '21'
+      - name: Install NDK and native tunnel
+        working-directory: upstream
+        run: |
+          yes | sdkmanager --channel=0 --install "ndk;30.0.16248370"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
+          bash compile-hevtun.sh
+          cp -r libs V2rayNG/app/
+      - name: Download Xray Android library
+        working-directory: upstream
+        run: |
+          TAG=$(git -C AndroidLibXrayLite describe --tags --abbrev=0)
+          mkdir -p V2rayNG/app/libs
+          curl -fL "https://github.com/2dust/AndroidLibXrayLite/releases/download/$TAG/libv2ray.aar" -o V2rayNG/app/libs/libv2ray.aar
+      - name: Apply Mashti Network branding
+        working-directory: upstream
+        run: |
+          sed -i 's/applicationId = "pro.v2rayag.client"/applicationId = "com.mashti.network"/' V2rayNG/app/build.gradle.kts
+          sed -i 's/V2rayAG Pro/Mashti Network/g' V2rayNG/app/src/main/res/values/strings.xml
+      - name: Build APK
+        working-directory: upstream/V2rayNG
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod 755 gradlew
+          ./gradlew assemblePlaystoreRelease --no-daemon
+      - uses: actions/upload-artifact@v4
         with:
           name: Mashti-Network-APK
-          path: app/build/outputs/apk/prod/release/*.apk
+          path: upstream/V2rayNG/app/build/outputs/apk/playstore/release/*.apk
           if-no-files-found: error
