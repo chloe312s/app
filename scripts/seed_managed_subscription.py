@@ -3,6 +3,12 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1]) / "V2rayNG/app/src/main/java/com/v2ray/ang"
+gradle_file = Path(sys.argv[1]) / "V2rayNG/app/build.gradle.kts"
+gradle_text = gradle_file.read_text()
+needle = "    compileSdk = 37"
+if gradle_text.count(needle) != 1:
+    raise SystemExit("Could not pin Android NDK version")
+gradle_file.write_text(gradle_text.replace(needle, needle + '\n    ndkVersion = "30.0.16248370"', 1))
 url = "https://myket.onthewifi.com:2096/sub/jic5s4oe16qi2okb"
 
 (root / "ManagedSubscription.kt").write_text(
