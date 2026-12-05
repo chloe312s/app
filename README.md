@@ -1,6 +1,6 @@
 # Mashti Network
 
-Android VPN client branded **Mashti Network**, powered by Xray.
+Android VPN client branded **Mashti Network**, powered by Xray, with a dark violet/cyan visual identity.
 
 This app uses the open-source Android client base [v2rayNG-Core](https://github.com/alireza-spec/v2rayNG-Core), itself derived from [2dust/v2rayNG](https://github.com/2dust/v2rayNG). Their licenses and notices are retained. This project is independent and is not affiliated with either upstream project.
 
@@ -15,13 +15,13 @@ The workflow checks out the Xray Android source and its submodules, builds the n
 
 ## Built-in subscription
 
-On first launch, the app creates a managed subscription named **Mashti Network**. It is enabled and configured to auto-refresh every 6 hours. The normal subscription screen hides its edit/delete controls and disables its switch. Other personal subscriptions and configurations remain available.
+On first launch, the app creates a managed subscription named **Mashti Network**. It is enabled and configured to auto-refresh every 6 hours. The managed subscription is protected from accidental removal. Every newly created subscription starts with the editable name **Mashti Network**; users can change that name before saving or later. Existing custom names are preserved.
 
 The current subscription URL is stored in `scripts/seed_managed_subscription.py`. Change it there and run the build again when you want to replace it.
 
 **Privacy note:** the subscription URL is embedded in the installed APK and can be extracted by someone who inspects the app. It is not a secure secret. If access must be protected, the subscription server needs its own authentication or short-lived links.
 
-## Package
+## Community\n\nTelegram channel: https://t.me/MashtiNetwork\n\n## Package
 
 - App name: `Mashti Network`
 - Android application ID: `com.mashti.network`
