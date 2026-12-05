@@ -47,6 +47,7 @@ jobs:
         run: |
           sed -i 's/applicationId = "pro.v2rayag.client"/applicationId = "com.mashti.network"/' V2rayNG/app/build.gradle.kts
           sed -i 's/V2rayAG Pro/Mashti Network/g' V2rayNG/app/src/main/res/values/strings.xml
+          sed -i 's|alireza-spec/v2rayNG-Core|chloe312s/app|g' V2rayNG/app/src/main/java/com/v2ray/ang/AppConfig.kt
       - name: Apply managed Mashti subscription
         run: python3 scripts/seed_managed_subscription.py upstream
       - name: Build APK
