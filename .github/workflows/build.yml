@@ -1,0 +1,48 @@
+name: Build Mashti Network APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Mashti Network configuration
+        uses: actions/checkout@v4
+      - name: Checkout MahsaNG source
+        uses: actions/checkout@v4
+        with:
+          repository: GFW-knocker/MahsaNG
+          ref: master
+          path: upstream
+      - name: Prepare branded source
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -a upstream/V2rayNG/. ./ 
+          sed -i 's/<string name="app_name" translatable="false">MahsaNG<\/string>/<string name="app_name" translatable="false">Mashti Network<\/string>/' app/src/main/res/values/strings.xml
+          sed -i "s/applicationId 'com.MahsaNG.EMS'/applicationId 'com.mashti.network'/" app/build.gradle
+          sed -i 's/v2rayNG_/MashtiNetwork_/' app/build.gradle
+          echo "Prepared Mashti Network branding."
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.6'
+      - name: Build release APK
+        run: gradle assembleProdRelease --no-daemon
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mashti-Network-APK
+          path: app/build/outputs/apk/prod/release/*.apk
+          if-no-files-found: error
