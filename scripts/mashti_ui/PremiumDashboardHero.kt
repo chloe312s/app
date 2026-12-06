@@ -1,6 +1,5 @@
 package com.v2ray.ang.ui.main
 
-import android.graphics.Color as AndroidColor
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
