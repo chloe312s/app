@@ -22,21 +22,17 @@ if not dashboard.is_file():
 dashboard_target.write_text(dashboard.read_text(encoding="utf-8"), encoding="utf-8")
 main_screen = app / "ui/main/MainScreen.kt"
 main_source = main_screen.read_text(encoding="utf-8")
-anchor = """            .padding(innerPadding)
-            ) {
-                if (groups.size > 1) {"""
-replacement = """            .padding(innerPadding)
-            ) {
-                PremiumDashboardHero(
+if "PremiumDashboardHero(" not in main_source:
+    marker = "if (groups.size > 1) {"
+    if marker not in main_source:
+        raise SystemExit("Could not locate the main dashboard insertion point")
+    hero = """PremiumDashboardHero(
                     displayText = displayText,
                     isRunning = isRunning,
                     onConnect = { onAction(MainAction.ToggleService) }
                 )
-                if (groups.size > 1) {"""
-if anchor in main_source:
-    main_source = main_source.replace(anchor, replacement, 1)
-elif "PremiumDashboardHero(" not in main_source:
-    raise SystemExit("Could not locate the main dashboard insertion point")
+                """
+    main_source = main_source.replace(marker, hero + marker, 1)
 main_screen.write_text(main_source, encoding="utf-8")
 
 theme = app / "ui/compose/Theme.kt"
