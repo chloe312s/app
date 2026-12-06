@@ -41,9 +41,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.v2ray.ang.R
 
-private val GlassTop = Color(0xFF25213D)
-private val Violet = Color(0xFF9B7BFF)
-private val Cyan = Color(0xFF42D9E8)
+private val GlassTop = Color(0xFF171A0C)
+private val Violet = Color(0xFFD7FF00)
+private val Cyan = Color(0xFFB7D900)
 
 @Composable
 fun MainBottomBar(
@@ -152,8 +152,8 @@ fun MainBottomBar(
                                 .clip(CircleShape)
                                 .background(
                                     Brush.linearGradient(
-                                        if (isRunning) listOf(Cyan, Color(0xFF167EAD))
-                                        else listOf(Violet, Color(0xFF5B42B8))
+                                        if (isRunning) listOf(Cyan, Color(0xFF526500))
+                                        else listOf(Violet, Color(0xFF303A12))
                                     )
                                 )
                                 .border(1.dp, Color.White.copy(alpha = 0.42f), CircleShape)
