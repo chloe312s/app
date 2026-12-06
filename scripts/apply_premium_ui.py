@@ -29,7 +29,7 @@ if "PremiumDashboardHero(" not in main_source:
     if "import androidx.compose.foundation.layout.Box\\n" not in main_source:
         main_source = main_source.replace(
             "import androidx.compose.foundation.layout.Column\\n",
-            "import androidx.compose.foundation.layout.Box\\nimport androidx.compose.foundation.layout.Column\\nimport androidx.compose.ui.Alignment\\n"
+            "import androidx.compose.foundation.layout.Box\\nimport androidx.compose.foundation.layout.Column\\nimport androidx.compose.foundation.layout.fillMaxWidth\\nimport androidx.compose.ui.Alignment\\n"
         )
     hero = """Box(
                     modifier = Modifier.fillMaxWidth(),
