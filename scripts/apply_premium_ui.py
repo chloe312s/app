@@ -76,6 +76,30 @@ palette = {
 }
 for old, new in palette.items():
     source = source.replace(old, new)
+# The branding step runs first and may already have converted upstream colors to violet.
+for old, new in {
+    "0xFFA78BFA": "0xFFD7FF00",
+    "0xFF160B2E": "0xFF171A08",
+    "0xFF5B21B6": "0xFF526500",
+    "0xFFDBEAFE": "0xFFEAF2B8",
+    "0xFF38BDF8": "0xFFB7D900",
+    "0xFF082F49": "0xFF26300A",
+    "0xFF1E40AF": "0xFF475500",
+    "0xFF080817": "0xFF080A05",
+    "0xFFF4F0FF": "0xFFF1F4E2",
+    "0xFF11102B": "0xFF10120A",
+    "0xFF302B52": "0xFF30351E",
+    "0xFFD8D4F0": "0xFFD8DEC1",
+    "0xFF938BB8": "0xFF9BA184",
+    "0xFF29234A": "0xFF282D18",
+    "0xFF17132E": "0xFF171A0C",
+    "0xFF070613": "0xFF070805",
+    "0xFF0D0B20": "0xFF0D0F08",
+    "0xFF171432": "0xFF171A0C",
+    "0xFF201B42": "0xFF202411",
+    "0xFF2A2454": "0xFF2A3017",
+}.items():
+    source = source.replace(old, new)
 source = source.replace("Color(0xFF9C9C9C)", "Color(0xFF747A61)")
 source = source.replace("Color(0xFF646464)", "Color(0xFF444A32)")
 theme.write_text(source, encoding="utf-8")
