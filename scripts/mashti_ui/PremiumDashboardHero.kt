@@ -1,6 +1,8 @@
 package com.v2ray.ang.ui.main
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -28,6 +30,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -43,6 +46,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -53,6 +58,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -112,8 +118,9 @@ fun PremiumDashboardHero(
 ) {
     var exitLocation by remember { mutableStateOf<ExitLocation?>(null) }
     var locationChecked by remember { mutableStateOf(false) }
+    var locationRefreshKey by remember { mutableStateOf(0) }
 
-    LaunchedEffect(isRunning) {
+    LaunchedEffect(isRunning, locationRefreshKey) {
         exitLocation = null
         locationChecked = false
         if (isRunning) {
@@ -122,6 +129,7 @@ fun PremiumDashboardHero(
         }
     }
 
+    val haptic = LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val buttonScale by animateFloatAsState(
@@ -130,6 +138,12 @@ fun PremiumDashboardHero(
         label = "power-button-press"
     )
     val transition = rememberInfiniteTransition(label = "dashboard-power")
+    val orbit by transition.animateFloat(
+        initialValue = -18f,
+        targetValue = 18f,
+        animationSpec = infiniteRepeatable(animation = tween(5200), repeatMode = RepeatMode.Reverse),
+        label = "ambient-orbit"
+    )
     val glow by transition.animateFloat(
         initialValue = 0.16f,
         targetValue = 0.42f,
@@ -168,6 +182,18 @@ fun PremiumDashboardHero(
                 .animateContentSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Box(
+                modifier = Modifier.fillMaxWidth().height(0.dp),
+                contentAlignment = Alignment.TopEnd
+            ) {
+                Box(
+                    modifier = Modifier
+                        .offset { IntOffset(orbit.dp.roundToPx(), (-8).dp.roundToPx()) }
+                        .size(118.dp)
+                        .clip(CircleShape)
+                        .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.16f), Color.Transparent)))
+                )
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -254,7 +280,10 @@ fun PremiumDashboardHero(
                                 )
                             )
                             .scale(buttonScale)
-                            .clickable(interactionSource = interactionSource, indication = null, onClick = onConnect)
+                            .clickable(interactionSource = interactionSource, indication = null) {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onConnect()
+                            }
                             .semantics {
                                 contentDescription = if (isRunning) "Disconnect VPN" else "Connect VPN"
                             },
@@ -264,12 +293,21 @@ fun PremiumDashboardHero(
                     }
                 }
             }
-            Text(
-                text = if (isRunning) "You're connected" else "Secure. Fast. Stable.",
-                color = Color.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
+            AnimatedContent(
+                targetState = isRunning,
+                transitionSpec = {
+                    fadeIn(tween(280)) + slideInVertically(initialOffsetY = { it / 4 }, animationSpec = tween(280)) togetherWith
+                        fadeOut(tween(160)) + slideOutVertically(targetOffsetY = { -it / 5 }, animationSpec = tween(160))
+                },
+                label = "connection-headline"
+            ) { connected ->
+                Text(
+                    text = if (connected) "You're connected" else "Secure. Fast. Stable.",
+                    color = Color.White,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
             Text(
                 text = displayText.ifBlank { "Tap to connect to your private network" },
                 color = MutedWhite,
@@ -320,6 +358,37 @@ fun PremiumDashboardHero(
                             )
                         }
                         Text("●", color = Color(0xFF4DDBA2), fontSize = 10.sp)
+                    }
+                }
+            }
+            AnimatedVisibility(
+                visible = isRunning,
+                enter = fadeIn(tween(350)) + slideInVertically(initialOffsetY = { it / 3 }, animationSpec = tween(350)),
+                exit = fadeOut(tween(180))
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color.White.copy(alpha = 0.055f)
+                    ) {
+                        Column(Modifier.padding(11.dp)) {
+                            Text("🔒  ENCRYPTED", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Private tunnel", color = MutedWhite, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
+                        }
+                    }
+                    Surface(
+                        modifier = Modifier.weight(1f).clickable { locationRefreshKey++ },
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color.White.copy(alpha = 0.055f)
+                    ) {
+                        Column(Modifier.padding(11.dp)) {
+                            Text("↻  IP CHECK", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                            Text(if (locationChecked) "Refresh location" else "Checking route…", color = MutedWhite, fontSize = 10.sp, modifier = Modifier.padding(top = 3.dp))
+                        }
                     }
                 }
             }

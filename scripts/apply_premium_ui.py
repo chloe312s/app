@@ -26,11 +26,21 @@ if "PremiumDashboardHero(" not in main_source:
     marker = "if (groups.size > 1) {"
     if marker not in main_source:
         raise SystemExit("Could not locate the main dashboard insertion point")
-    hero = """PremiumDashboardHero(
-                    displayText = displayText,
-                    isRunning = isRunning,
-                    onConnect = { onAction(MainAction.ToggleService) }
-                )
+    if "import androidx.compose.foundation.layout.Box\\n" not in main_source:
+        main_source = main_source.replace(
+            "import androidx.compose.foundation.layout.Column\\n",
+            "import androidx.compose.foundation.layout.Box\\nimport androidx.compose.foundation.layout.Column\\nimport androidx.compose.foundation.layout.fillMaxWidth\\nimport androidx.compose.ui.Alignment\\n"
+        )
+    hero = """Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    PremiumDashboardHero(
+                        displayText = displayText,
+                        isRunning = isRunning,
+                        onConnect = { onAction(MainAction.ToggleService) }
+                    )
+                }
                 """
     main_source = main_source.replace(marker, hero + marker, 1)
 main_screen.write_text(main_source, encoding="utf-8")
@@ -117,6 +127,11 @@ print("Applied Mashti neon dashboard, connection hero, and Compose theme.")
 # selection, reordering, ping, edit, share, or delete behavior.
 server_list = app / "ui/main/MainServerPager.kt"
 server_source = server_list.read_text(encoding="utf-8")
+if "import androidx.compose.animation.animateContentSize" not in server_source:
+    server_source = server_source.replace(
+        "import androidx.compose.foundation.background\\n",
+        "import androidx.compose.animation.animateContentSize\\nimport androidx.compose.foundation.background\\n"
+    )
 if "RoundedCornerShape(20.dp)" not in server_source:
     server_source = server_source.replace(
         "import androidx.compose.foundation.border\n",
@@ -136,6 +151,7 @@ if "RoundedCornerShape(20.dp)" not in server_source:
             .semantics {""",
         """        modifier = Modifier
             .padding(horizontal = 12.dp, vertical = 4.dp)
+            .animateContentSize()
             .clip(RoundedCornerShape(20.dp))
             .background(
                 if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
