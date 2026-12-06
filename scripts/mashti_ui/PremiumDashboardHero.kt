@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.main
 
+import android.graphics.Color as AndroidColor
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -17,13 +18,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,10 +42,55 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 
-private val NeonLime = Color(0xFFD7FF00)
-private val PanelBlack = Color(0xFF10120A)
-private val MutedWhite = Color(0xFFA8AA9E)
+private val ElectricBlue = Color(0xFF526BFF)
+private val PanelNavy = Color(0xFF101733)
+private val MutedWhite = Color(0xFFAAB4D1)
+
+private data class ExitLocation(
+    val country: String,
+    val countryCode: String,
+    val ip: String
+)
+
+private fun countryFlag(code: String): String {
+    val normalized = code.trim().uppercase()
+    if (normalized.length != 2 || normalized.any { it !in 'A'..'Z' }) return "🌐"
+    return normalized.map { letter ->
+        String(Character.toChars(0x1F1E6 + letter.code - 'A'.code))
+    }.joinToString("")
+}
+
+private fun fetchExitLocation(): ExitLocation? {
+    var connection: HttpURLConnection? = null
+    return try {
+        connection = (URL("https://ipwho.is/").openConnection() as HttpURLConnection).apply {
+            connectTimeout = 4500
+            readTimeout = 4500
+            requestMethod = "GET"
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("User-Agent", "MashtiNetwork/1.0")
+        }
+        if (connection.responseCode !in 200..299) return null
+        val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        if (!json.optBoolean("success", false)) return null
+        val country = json.optString("country").takeIf { it.isNotBlank() } ?: return null
+        ExitLocation(
+            country = country,
+            countryCode = json.optString("country_code"),
+            ip = json.optString("ip")
+        )
+    } catch (_: Exception) {
+        null
+    } finally {
+        connection?.disconnect()
+    }
+}
 
 @Composable
 fun PremiumDashboardHero(
@@ -47,6 +98,18 @@ fun PremiumDashboardHero(
     isRunning: Boolean,
     onConnect: () -> Unit
 ) {
+    var exitLocation by remember { mutableStateOf<ExitLocation?>(null) }
+    var locationChecked by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isRunning) {
+        exitLocation = null
+        locationChecked = false
+        if (isRunning) {
+            exitLocation = withContext(Dispatchers.IO) { fetchExitLocation() }
+            locationChecked = true
+        }
+    }
+
     val transition = rememberInfiniteTransition(label = "dashboard-power")
     val glow by transition.animateFloat(
         initialValue = 0.16f,
@@ -57,27 +120,28 @@ fun PremiumDashboardHero(
         ),
         label = "dashboard-glow"
     )
-    val accent = if (isRunning) NeonLime else Color(0xFFB8C0A2)
+    val accent = if (isRunning) ElectricBlue else Color(0xFF9BA8CC)
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .widthIn(max = 620.dp)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         shape = RoundedCornerShape(30.dp),
-        color = PanelBlack,
+        color = PanelNavy,
         border = BorderStroke(
             1.dp,
             Brush.linearGradient(
-                listOf(Color.White.copy(alpha = 0.14f), accent.copy(alpha = 0.28f))
+                listOf(Color.White.copy(alpha = 0.16f), accent.copy(alpha = 0.42f))
             )
         ),
-        shadowElevation = 12.dp
+        shadowElevation = 14.dp
     ) {
         Column(
             modifier = Modifier
                 .background(
                     Brush.verticalGradient(
-                        listOf(Color(0xFF1A1D0B), PanelBlack, Color(0xFF0B0D08))
+                        listOf(Color(0xFF1B2854), PanelNavy, Color(0xFF0B1024))
                     )
                 )
                 .padding(horizontal = 22.dp, vertical = 20.dp),
@@ -106,22 +170,17 @@ fun PremiumDashboardHero(
                 }
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = accent.copy(alpha = 0.12f),
-                    border = BorderStroke(1.dp, accent.copy(alpha = 0.34f))
+                    color = accent.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, accent.copy(alpha = 0.42f))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(accent)
-                        )
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(accent))
                         Text(
                             text = if (isRunning) "PROTECTED" else "DISCONNECTED",
-                            color = accent,
+                            color = Color.White,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.8.sp,
@@ -131,7 +190,13 @@ fun PremiumDashboardHero(
                 }
             }
 
-            Spacer(Modifier.size(18.dp))
+            Spacer(Modifier.size(14.dp))
+            Text(
+                text = if (isRunning) "Connected Time" else "Ready to connect",
+                color = MutedWhite,
+                fontSize = 12.sp
+            )
+            Spacer(Modifier.size(4.dp))
             Box(
                 modifier = Modifier.size(124.dp),
                 contentAlignment = Alignment.Center
@@ -152,14 +217,10 @@ fun PremiumDashboardHero(
                         .clip(CircleShape)
                         .background(
                             Brush.radialGradient(
-                                listOf(
-                                    accent.copy(alpha = 0.24f),
-                                    accent.copy(alpha = 0.07f),
-                                    Color.Transparent
-                                )
+                                listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.06f), Color.Transparent)
                             )
                         )
-                        .border(1.dp, accent.copy(alpha = 0.46f), CircleShape),
+                        .border(1.dp, accent.copy(alpha = 0.55f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
@@ -168,10 +229,7 @@ fun PremiumDashboardHero(
                             .clip(CircleShape)
                             .background(
                                 Brush.linearGradient(
-                                    listOf(
-                                        if (isRunning) NeonLime else Color(0xFF3B4026),
-                                        if (isRunning) Color(0xFFB7D900) else Color(0xFF24291A)
-                                    )
+                                    listOf(if (isRunning) Color(0xFF7187FF) else Color(0xFF34416D), PanelNavy)
                                 )
                             )
                             .clickable(onClick = onConnect)
@@ -180,18 +238,12 @@ fun PremiumDashboardHero(
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = "⏻",
-                            color = if (isRunning) Color(0xFF171A08) else Color.White,
-                            fontSize = 38.sp,
-                            fontWeight = FontWeight.Light
-                        )
+                        Text("⏻", color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Light)
                     }
                 }
             }
-            Spacer(Modifier.size(14.dp))
             Text(
-                text = if (isRunning) "You're secure." else "Secure. Fast. Stable.",
+                text = if (isRunning) "You're connected" else "Secure. Fast. Stable.",
                 color = Color.White,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
@@ -204,7 +256,48 @@ fun PremiumDashboardHero(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 6.dp)
             )
-            Spacer(Modifier.size(12.dp))
+
+            if (isRunning) {
+                Spacer(Modifier.size(14.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color.White.copy(alpha = 0.07f),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = exitLocation?.let { countryFlag(it.countryCode) } ?: "🌐",
+                            fontSize = 26.sp
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f).padding(start = 12.dp)
+                        ) {
+                            Text(
+                                text = exitLocation?.country
+                                    ?: if (locationChecked) "Location unavailable" else "Detecting exit country…",
+                                color = Color.White,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = exitLocation?.ip ?: "Detected from your public IP",
+                                color = MutedWhite,
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Text("●", color = Color(0xFF4DDBA2), fontSize = 10.sp)
+                    }
+                }
+            }
+            Spacer(Modifier.size(10.dp))
             Text(
                 text = if (isRunning) "VPN CONNECTION ACTIVE" else "YOUR TRAFFIC IS NOT YET PROTECTED",
                 color = accent,
