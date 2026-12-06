@@ -104,3 +104,81 @@ source = source.replace("Color(0xFF9C9C9C)", "Color(0xFF747A61)")
 source = source.replace("Color(0xFF646464)", "Color(0xFF444A32)")
 theme.write_text(source, encoding="utf-8")
 print("Applied Mashti neon dashboard, connection hero, and Compose theme.")
+
+# Give the existing server browser premium, readable cards without changing its
+# selection, reordering, ping, edit, share, or delete behavior.
+server_list = app / "ui/main/MainServerPager.kt"
+server_source = server_list.read_text(encoding="utf-8")
+if "RoundedCornerShape(20.dp)" not in server_source:
+    server_source = server_source.replace(
+        "import androidx.compose.foundation.border\n",
+        "import androidx.compose.foundation.border\n"
+    ) if "import androidx.compose.foundation.border\n" in server_source else server_source.replace(
+        "import androidx.compose.foundation.background\n",
+        "import androidx.compose.foundation.background\nimport androidx.compose.foundation.border\n"
+    )
+    server_source = server_source.replace(
+        "import androidx.compose.foundation.shape.CircleShape\n",
+        "import androidx.compose.foundation.shape.CircleShape\nimport androidx.compose.foundation.shape.RoundedCornerShape\n"
+    )
+    server_source = server_source.replace(
+        """        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .semantics {""",
+        """        modifier = Modifier
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(
+                if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                else MaterialTheme.colorScheme.surfaceContainerLow
+            )
+            .border(
+                1.dp,
+                if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                RoundedCornerShape(20.dp)
+            )
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .semantics {""",
+        1
+    )
+    server_list.write_text(server_source, encoding="utf-8")
+
+# Match settings rows and the navigation drawer to the same soft-glass card system.
+settings_items = app / "ui/compose/SettingsItem.kt"
+settings_source = settings_items.read_text(encoding="utf-8")
+if "RoundedCornerShape(18.dp)" not in settings_source:
+    settings_source = settings_source.replace(
+        "import androidx.compose.foundation.clickable\n",
+        "import androidx.compose.foundation.clickable\nimport androidx.compose.foundation.background\nimport androidx.compose.foundation.shape.RoundedCornerShape\nimport androidx.compose.ui.draw.clip\n"
+    )
+    settings_source = settings_source.replace(
+        """        modifier = modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
+            .padding(16.dp),""",
+        """        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 3.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
+            .padding(16.dp),""",
+        1
+    )
+    settings_items.write_text(settings_source, encoding="utf-8")
+
+drawer = app / "ui/main/MainDrawer.kt"
+drawer_source = drawer.read_text(encoding="utf-8")
+drawer_source = drawer_source.replace(
+    "color = MaterialTheme.colorScheme.surfaceContainer",
+    "color = Color(0xFF10120A)"
+)
+if "import androidx.compose.ui.graphics.Color\n" not in drawer_source:
+    drawer_source = drawer_source.replace(
+        "import androidx.compose.ui.graphics.BlendMode\n",
+        "import androidx.compose.ui.graphics.BlendMode\nimport androidx.compose.ui.graphics.Color\n"
+    )
+drawer.write_text(drawer_source, encoding="utf-8")
