@@ -1,14 +1,26 @@
 package com.v2ray.ang.ui.main
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -109,6 +122,13 @@ fun PremiumDashboardHero(
         }
     }
 
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val buttonScale by animateFloatAsState(
+        targetValue = if (pressed) 0.91f else 1f,
+        animationSpec = spring(dampingRatio = 0.58f, stiffness = 520f),
+        label = "power-button-press"
+    )
     val transition = rememberInfiniteTransition(label = "dashboard-power")
     val glow by transition.animateFloat(
         initialValue = 0.16f,
@@ -125,7 +145,8 @@ fun PremiumDashboardHero(
         modifier = Modifier
             .fillMaxWidth()
             .widthIn(max = 620.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .animateContentSize(),
         shape = RoundedCornerShape(30.dp),
         color = PanelNavy,
         border = BorderStroke(
@@ -143,7 +164,8 @@ fun PremiumDashboardHero(
                         listOf(Color(0xFF1B2854), PanelNavy, Color(0xFF0B1024))
                     )
                 )
-                .padding(horizontal = 22.dp, vertical = 20.dp),
+                .padding(horizontal = 22.dp, vertical = 20.dp)
+                .animateContentSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -231,7 +253,8 @@ fun PremiumDashboardHero(
                                     listOf(if (isRunning) Color(0xFF7187FF) else Color(0xFF34416D), PanelNavy)
                                 )
                             )
-                            .clickable(onClick = onConnect)
+                            .scale(buttonScale)
+                            .clickable(interactionSource = interactionSource, indication = null, onClick = onConnect)
                             .semantics {
                                 contentDescription = if (isRunning) "Disconnect VPN" else "Connect VPN"
                             },
@@ -256,7 +279,11 @@ fun PremiumDashboardHero(
                 modifier = Modifier.padding(top = 6.dp)
             )
 
-            if (isRunning) {
+            AnimatedVisibility(
+                visible = isRunning,
+                enter = fadeIn(tween(420)) + slideInVertically(initialOffsetY = { it / 5 }, animationSpec = tween(420)) + scaleIn(initialScale = 0.96f, animationSpec = tween(420)),
+                exit = fadeOut(tween(220)) + slideOutVertically(targetOffsetY = { it / 8 }, animationSpec = tween(220)) + scaleOut(targetScale = 0.98f, animationSpec = tween(220))
+            ) {
                 Spacer(Modifier.size(14.dp))
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
