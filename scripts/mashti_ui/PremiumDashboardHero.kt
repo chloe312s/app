@@ -1,6 +1,8 @@
 package com.v2ray.ang.ui.main
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -284,12 +286,21 @@ fun PremiumDashboardHero(
                     }
                 }
             }
-            Text(
-                text = if (isRunning) "You're connected" else "Secure. Fast. Stable.",
-                color = Color.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
-            )
+            AnimatedContent(
+                targetState = isRunning,
+                transitionSpec = {
+                    fadeIn(tween(280)) + slideInVertically(initialOffsetY = { it / 4 }, animationSpec = tween(280)) togetherWith
+                        fadeOut(tween(160)) + slideOutVertically(targetOffsetY = { -it / 5 }, animationSpec = tween(160))
+                },
+                label = "connection-headline"
+            ) { connected ->
+                Text(
+                    text = if (connected) "You're connected" else "Secure. Fast. Stable.",
+                    color = Color.White,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
             Text(
                 text = displayText.ifBlank { "Tap to connect to your private network" },
                 color = MutedWhite,
