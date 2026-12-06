@@ -127,6 +127,11 @@ print("Applied Mashti neon dashboard, connection hero, and Compose theme.")
 # selection, reordering, ping, edit, share, or delete behavior.
 server_list = app / "ui/main/MainServerPager.kt"
 server_source = server_list.read_text(encoding="utf-8")
+if "import androidx.compose.animation.animateContentSize" not in server_source:
+    server_source = server_source.replace(
+        "import androidx.compose.foundation.background\\n",
+        "import androidx.compose.animation.animateContentSize\\nimport androidx.compose.foundation.background\\n"
+    )
 if "RoundedCornerShape(20.dp)" not in server_source:
     server_source = server_source.replace(
         "import androidx.compose.foundation.border\n",
@@ -146,6 +151,7 @@ if "RoundedCornerShape(20.dp)" not in server_source:
             .semantics {""",
         """        modifier = Modifier
             .padding(horizontal = 12.dp, vertical = 4.dp)
+            .animateContentSize()
             .clip(RoundedCornerShape(20.dp))
             .background(
                 if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
