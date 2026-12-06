@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -43,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import com.v2ray.ang.R
 
 private val GlassTop = Color(0xFF25213D)
-private val GlassBottom = Color(0xFF111827)
 private val Violet = Color(0xFF9B7BFF)
 private val Cyan = Color(0xFF42D9E8)
 
@@ -65,6 +63,9 @@ fun MainBottomBar(
         label = "connection-pulse-scale"
     )
     val accent = if (isRunning) Cyan else Violet
+    val connectionDescription = stringResource(
+        if (isRunning) R.string.acc_stop else R.string.acc_start
+    )
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -88,7 +89,8 @@ fun MainBottomBar(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(28.dp),
-                color = GlassTop.copy(alpha = if (isDarkTheme) 0.92f else 0.08f),
+                color = if (isDarkTheme) GlassTop.copy(alpha = 0.92f)
+                    else MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
                 border = BorderStroke(
                     1.dp,
                     Brush.linearGradient(
@@ -154,19 +156,9 @@ fun MainBottomBar(
                                         else listOf(Violet, Color(0xFF5B42B8))
                                     )
                                 )
-                                .border(
-                                    1.dp,
-                                    Color.White.copy(alpha = 0.42f),
-                                    CircleShape
-                                )
-                                .clickable(
-                                    onClick = { onAction(MainAction.ToggleService) }
-                                )
-                                .semantics {
-                                    contentDescription = stringResource(
-                                        if (isRunning) R.string.acc_stop else R.string.acc_start
-                                    )
-                                },
+                                .border(1.dp, Color.White.copy(alpha = 0.42f), CircleShape)
+                                .clickable(onClick = { onAction(MainAction.ToggleService) })
+                                .semantics { contentDescription = connectionDescription },
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
