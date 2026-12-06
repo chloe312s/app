@@ -102,6 +102,14 @@ for old, new in {
     source = source.replace(old, new)
 source = source.replace("Color(0xFF9C9C9C)", "Color(0xFF747A61)")
 source = source.replace("Color(0xFF646464)", "Color(0xFF444A32)")
+# Match the reference's deep navy / electric-blue palette.
+for old, new in {
+    "0xFFD7FF00": "0xFF526BFF",
+    "0xFFB7D900": "0xFF7187FF",
+    "0xFF526500": "0xFF4057D6",
+    "0xFFE4FF4D": "0xFFB7C4FF",
+}.items():
+    source = source.replace(old, new)
 theme.write_text(source, encoding="utf-8")
 print("Applied Mashti neon dashboard, connection hero, and Compose theme.")
 
@@ -145,6 +153,11 @@ if "RoundedCornerShape(20.dp)" not in server_source:
         1
     )
     server_list.write_text(server_source, encoding="utf-8")
+
+# Use adaptive columns: narrow phones remain readable while tablets expand naturally.
+server_source = server_list.read_text(encoding="utf-8")
+server_source = server_source.replace("GridCells.Fixed(2)", "GridCells.Adaptive(minSize = 280.dp)")
+server_list.write_text(server_source, encoding="utf-8")
 
 # Match settings rows and the navigation drawer to the same soft-glass card system.
 settings_items = app / "ui/compose/SettingsItem.kt"
