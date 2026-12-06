@@ -46,6 +46,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -127,6 +129,7 @@ fun PremiumDashboardHero(
         }
     }
 
+    val haptic = LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val buttonScale by animateFloatAsState(
@@ -277,7 +280,10 @@ fun PremiumDashboardHero(
                                 )
                             )
                             .scale(buttonScale)
-                            .clickable(interactionSource = interactionSource, indication = null, onClick = onConnect)
+                            .clickable(interactionSource = interactionSource, indication = null) {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onConnect()
+                            }
                             .semantics {
                                 contentDescription = if (isRunning) "Disconnect VPN" else "Connect VPN"
                             },
