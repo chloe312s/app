@@ -26,11 +26,21 @@ if "PremiumDashboardHero(" not in main_source:
     marker = "if (groups.size > 1) {"
     if marker not in main_source:
         raise SystemExit("Could not locate the main dashboard insertion point")
-    hero = """PremiumDashboardHero(
-                    displayText = displayText,
-                    isRunning = isRunning,
-                    onConnect = { onAction(MainAction.ToggleService) }
-                )
+    if "import androidx.compose.foundation.layout.Box\\n" not in main_source:
+        main_source = main_source.replace(
+            "import androidx.compose.foundation.layout.Column\\n",
+            "import androidx.compose.foundation.layout.Box\\nimport androidx.compose.foundation.layout.Column\\nimport androidx.compose.ui.Alignment\\n"
+        )
+    hero = """Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    PremiumDashboardHero(
+                        displayText = displayText,
+                        isRunning = isRunning,
+                        onConnect = { onAction(MainAction.ToggleService) }
+                    )
+                }
                 """
     main_source = main_source.replace(marker, hero + marker, 1)
 main_screen.write_text(main_source, encoding="utf-8")
