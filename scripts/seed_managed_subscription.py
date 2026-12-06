@@ -200,3 +200,7 @@ once(sub_edit, '    var remarks by rememberSaveable { mutableStateOf(initial.rem
 
 print("Mashti Network branding, Telegram, theme, and subscription defaults applied.")
 
+
+# Keep the visual redesign in the generated Android checkout on every APK build.
+import runpy
+runpy.run_path(str(Path(__file__).with_name("apply_premium_ui.py")))
