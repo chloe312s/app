@@ -211,3 +211,17 @@ if "import androidx.compose.ui.graphics.Color\n" not in drawer_source:
         "import androidx.compose.ui.graphics.BlendMode\nimport androidx.compose.ui.graphics.Color\n"
     )
 drawer.write_text(drawer_source, encoding="utf-8")
+
+
+# Ensure imports required by the injected Compose UI exist in every fresh upstream checkout.
+def ensure_import(path: Path, import_line: str) -> None:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if import_line not in lines:
+        lines.insert(1, import_line)
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+ensure_import(app / "ui/main/MainScreen.kt", "import androidx.compose.foundation.layout.Box")
+ensure_import(app / "ui/main/MainScreen.kt", "import androidx.compose.foundation.layout.fillMaxWidth")
+ensure_import(app / "ui/main/MainScreen.kt", "import androidx.compose.ui.Alignment")
+ensure_import(app / "ui/main/MainServerPager.kt", "import androidx.compose.animation.animateContentSize")
+ensure_import(app / "ui/main/PremiumDashboardHero.kt", "import androidx.compose.foundation.layout.height")
